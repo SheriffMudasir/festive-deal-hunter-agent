@@ -7,6 +7,15 @@ import gradio as gr
 
 from agent import run_agent
 
+try:
+    import spaces
+
+    @spaces.GPU
+    def _zerogpu_startup_check():
+        return None
+except ImportError:
+    pass
+
 PRESET_PROMPTS = [
     (
         "1. Electric Kettles < ₦30k",
