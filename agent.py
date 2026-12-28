@@ -241,17 +241,35 @@ def run_agent(
                     }
                 )
 
-                response_kwargs: dict[str, Any] = {
-                    "name": tool_name,
-                    "response": tool_result,
-                }
                 call_id = getattr(call, "id", None)
                 if call_id is not None:
-                    response_kwargs["id"] = call_id
+                    try:
+                        fr_part = types.Part.from_function_response(
+                            name=tool_name,
+                            response=tool_result,
+                            id=call_id,
+                        )
+                    except TypeError:
+                        try:
+                            fr_part = types.Part(
+                                function_response=types.FunctionResponse(
+                                    id=call_id,
+                                    name=tool_name,
+                                    response=tool_result,
+                                )
+                            )
+                        except Exception:
+                            fr_part = types.Part.from_function_response(
+                                name=tool_name,
+                                response=tool_result,
+                            )
+                else:
+                    fr_part = types.Part.from_function_response(
+                        name=tool_name,
+                        response=tool_result,
+                    )
 
-                function_response_parts.append(
-                    types.Part.from_function_response(**response_kwargs)
-                )
+                function_response_parts.append(fr_part)
 
             contents.append(
                 types.Content(role="user", parts=function_response_parts)
